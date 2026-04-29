@@ -6,7 +6,6 @@ import { useState, useEffect } from "react";
 const VIEWBOX_W = 400;
 const VIEWBOX_H = 400;
 
-// 己 approximate layout coordinates
 const TOP_Y = 90;
 const MID_Y = 200;
 const BOT_Y = 310;
@@ -14,8 +13,10 @@ const LEFT_X = 80;
 const RIGHT_X = 320;
 
 // timing (seconds)
-const FIGURES_FADE_START = 2.8;
-const KANJI_APPEAR = 2.6;
+const FIGURES_FADE_START = 3.2;
+const KANJI_APPEAR = 3.0;
+
+type Direction = "right" | "left" | "down";
 
 type Figure = {
   finalX: number;
@@ -23,6 +24,7 @@ type Figure = {
   startX: number;
   startY: number;
   delay: number;
+  direction: Direction;
 };
 
 function makeLine(
@@ -30,7 +32,8 @@ function makeLine(
   x2: number, y2: number,
   count: number,
   entryX: number, entryY: number,
-  baseDelay: number
+  baseDelay: number,
+  direction: Direction
 ): Figure[] {
   return Array.from({ length: count }, (_, i) => {
     const t = count === 1 ? 0.5 : i / (count - 1);
@@ -40,31 +43,118 @@ function makeLine(
       startX: entryX,
       startY: entryY,
       delay: baseDelay + i * 0.09,
+      direction,
     };
   });
 }
 
 const FIGURES: Figure[] = [
   // Stroke 1: top horizontal — enters from left
-  ...makeLine(LEFT_X, TOP_Y, RIGHT_X, TOP_Y, 12, -60, TOP_Y, 0),
+  ...makeLine(LEFT_X, TOP_Y, RIGHT_X, TOP_Y, 12, -80, TOP_Y, 0, "right"),
   // Stroke 2a: right vertical — enters from top
-  ...makeLine(RIGHT_X, TOP_Y, RIGHT_X, BOT_Y, 12, RIGHT_X, -60, 0.7),
+  ...makeLine(RIGHT_X, TOP_Y, RIGHT_X, BOT_Y, 12, RIGHT_X, -80, 0.7, "down"),
   // Stroke 2b: bottom horizontal — enters from right
-  ...makeLine(RIGHT_X, BOT_Y, LEFT_X, BOT_Y, 12, 460, BOT_Y, 1.4),
+  ...makeLine(RIGHT_X, BOT_Y, LEFT_X, BOT_Y, 12, 480, BOT_Y, 1.4, "left"),
   // Stroke 3: middle horizontal — enters from right
-  ...makeLine(LEFT_X + 10, MID_Y, RIGHT_X - 10, MID_Y, 11, 460, MID_Y, 2.0),
+  ...makeLine(LEFT_X + 10, MID_Y, RIGHT_X - 10, MID_Y, 11, 480, MID_Y, 2.0, "left"),
 ];
 
-function StickFigure({ x, y }: { x: number; y: number }) {
-  const r = 7;
-  const limb = 10;
+// Rotation to apply so the figure faces its direction of travel.
+// The base figure is drawn facing right (+x direction).
+const DIR_ROTATION: Record<Direction, number> = {
+  right: 0,
+  down: 90,
+  left: 180,
+};
+
+// Top-down stick figure, facing right at rotation=0.
+// All coordinates relative to local origin (0,0); parent applies translate+rotate.
+function StickFigure({ direction }: { direction: Direction }) {
+  const rot = DIR_ROTATION[direction];
+
+  // Dimensions
+  const HEAD_R = 9;
+  const HEAD_CX = 18;      // head is in front (+x)
+  const SHOULDER_X = 6;    // arm attachment point
+  const HIP_X = -6;        // leg attachment point
+  const ARM_LEN = 13;
+  const LEG_SPREAD = 11;
+  const LEG_BACK = 14;     // how far back legs reach
+
+  const ARM_DUR = "0.38s";
+  const LEG_DUR = "0.44s";
+
   return (
-    <g>
-      <circle cx={x} cy={y} r={r} fill="#a8d5ba" stroke="#2d6a4f" strokeWidth={1.5} />
-      <line x1={x} y1={y - r} x2={x} y2={y - r - limb} stroke="#2d6a4f" strokeWidth={1.5} strokeLinecap="round" />
-      <line x1={x} y1={y + r} x2={x} y2={y + r + limb} stroke="#2d6a4f" strokeWidth={1.5} strokeLinecap="round" />
-      <line x1={x - r} y1={y} x2={x - r - limb} y2={y} stroke="#2d6a4f" strokeWidth={1.5} strokeLinecap="round" />
-      <line x1={x + r} y1={y} x2={x + r + limb} y2={y} stroke="#2d6a4f" strokeWidth={1.5} strokeLinecap="round" />
+    <g transform={`rotate(${rot})`} fill="none" strokeLinecap="round" stroke="#1a5c3a">
+      {/* Head (front) */}
+      <circle
+        cx={HEAD_CX} cy={0} r={HEAD_R}
+        fill="#b8e6ca" stroke="#1a5c3a" strokeWidth={1.8}
+      />
+      {/* Neck/body line */}
+      <line
+        x1={HEAD_CX - HEAD_R} y1={0}
+        x2={HIP_X} y2={0}
+        strokeWidth={2.5}
+      />
+
+      {/* Arm 1: starts spread toward +y, swings to -y */}
+      <line x1={SHOULDER_X} y1={0} x2={SHOULDER_X} y2={ARM_LEN} strokeWidth={2}>
+        <animate
+          attributeName="y2"
+          values={`${ARM_LEN};${-ARM_LEN};${ARM_LEN}`}
+          dur={ARM_DUR}
+          repeatCount="indefinite"
+          calcMode="spline"
+          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
+          keyTimes="0;0.5;1"
+        />
+      </line>
+      {/* Arm 2: opposite phase */}
+      <line x1={SHOULDER_X} y1={0} x2={SHOULDER_X} y2={-ARM_LEN} strokeWidth={2}>
+        <animate
+          attributeName="y2"
+          values={`${-ARM_LEN};${ARM_LEN};${-ARM_LEN}`}
+          dur={ARM_DUR}
+          repeatCount="indefinite"
+          calcMode="spline"
+          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
+          keyTimes="0;0.5;1"
+        />
+      </line>
+
+      {/* Leg 1: starts at +y spread */}
+      <line
+        x1={HIP_X} y1={0}
+        x2={HIP_X - LEG_BACK} y2={LEG_SPREAD}
+        strokeWidth={2}
+      >
+        <animate
+          attributeName="y2"
+          values={`${LEG_SPREAD};${-LEG_SPREAD};${LEG_SPREAD}`}
+          dur={LEG_DUR}
+          repeatCount="indefinite"
+          calcMode="spline"
+          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
+          keyTimes="0;0.5;1"
+        />
+      </line>
+      {/* Leg 2: opposite phase */}
+      <line
+        x1={HIP_X} y1={0}
+        x2={HIP_X - LEG_BACK} y2={-LEG_SPREAD}
+        strokeWidth={2}
+      >
+        <animate
+          attributeName="y2"
+          values={`${-LEG_SPREAD};${LEG_SPREAD};${-LEG_SPREAD}`}
+          dur={LEG_DUR}
+          repeatCount="indefinite"
+          calcMode="spline"
+          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
+          keyTimes="0;0.5;1"
+        />
+      </line>
     </g>
   );
 }
@@ -79,7 +169,12 @@ export default function StickFigureAnimation({ onComplete }: { onComplete?: () =
     const t2 = setTimeout(() => setFiguresVisible(false), FIGURES_FADE_START * 1000);
     const t3 = setTimeout(() => setFiguresDone(true), (FIGURES_FADE_START + 1) * 1000);
     const t4 = setTimeout(() => onComplete?.(), (FIGURES_FADE_START + 1.5) * 1000);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(t4);
+    };
   }, [onComplete]);
 
   return (
@@ -104,11 +199,13 @@ export default function StickFigureAnimation({ onComplete }: { onComplete?: () =
               }
               transition={
                 figuresVisible
-                  ? { delay: fig.delay, duration: 0.5, ease: "easeOut" }
+                  ? { delay: fig.delay, duration: 0.45, ease: "easeOut" }
                   : { duration: 0.7 }
               }
             >
-              <StickFigure x={fig.finalX} y={fig.finalY} />
+              <g transform={`translate(${fig.finalX},${fig.finalY})`}>
+                <StickFigure direction={fig.direction} />
+              </g>
             </motion.g>
           ))}
       </svg>
