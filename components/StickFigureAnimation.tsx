@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState, useEffect, CSSProperties } from "react";
 
 const VIEWBOX_W = 400;
 const VIEWBOX_H = 400;
@@ -12,11 +12,11 @@ const BOT_Y = 310;
 const LEFT_X = 80;
 const RIGHT_X = 320;
 
-// timing (seconds)
 const FIGURES_FADE_START = 3.2;
 const KANJI_APPEAR = 3.0;
 
 type Direction = "right" | "left" | "down";
+const DIR_ROTATION: Record<Direction, number> = { right: 0, down: 90, left: 180 };
 
 type Figure = {
   finalX: number;
@@ -25,6 +25,7 @@ type Figure = {
   startY: number;
   delay: number;
   direction: Direction;
+  phase: number; // 0–1, for animation-delay variety
 };
 
 function makeLine(
@@ -44,117 +45,77 @@ function makeLine(
       startY: entryY,
       delay: baseDelay + i * 0.09,
       direction,
+      phase: (i * 0.37) % 1, // staggered run-cycle phase per figure
     };
   });
 }
 
 const FIGURES: Figure[] = [
-  // Stroke 1: top horizontal — enters from left
-  ...makeLine(LEFT_X, TOP_Y, RIGHT_X, TOP_Y, 12, -80, TOP_Y, 0, "right"),
-  // Stroke 2a: right vertical — enters from top
-  ...makeLine(RIGHT_X, TOP_Y, RIGHT_X, BOT_Y, 12, RIGHT_X, -80, 0.7, "down"),
-  // Stroke 2b: bottom horizontal — enters from right
-  ...makeLine(RIGHT_X, BOT_Y, LEFT_X, BOT_Y, 12, 480, BOT_Y, 1.4, "left"),
-  // Stroke 3: middle horizontal — enters from right
-  ...makeLine(LEFT_X + 10, MID_Y, RIGHT_X - 10, MID_Y, 11, 480, MID_Y, 2.0, "left"),
+  ...makeLine(LEFT_X, TOP_Y, RIGHT_X, TOP_Y, 10, -80, TOP_Y, 0, "right"),
+  ...makeLine(RIGHT_X, TOP_Y, RIGHT_X, BOT_Y, 8, RIGHT_X, -80, 0.7, "down"),
+  ...makeLine(RIGHT_X, BOT_Y, LEFT_X, BOT_Y, 10, 480, BOT_Y, 1.4, "left"),
+  ...makeLine(LEFT_X + 10, MID_Y, RIGHT_X - 10, MID_Y, 9, 480, MID_Y, 2.0, "left"),
 ];
 
-// Rotation to apply so the figure faces its direction of travel.
-// The base figure is drawn facing right (+x direction).
-const DIR_ROTATION: Record<Direction, number> = {
-  right: 0,
-  down: 90,
-  left: 180,
-};
-
-// Top-down stick figure, facing right at rotation=0.
-// All coordinates relative to local origin (0,0); parent applies translate+rotate.
-function StickFigure({ direction }: { direction: Direction }) {
+// Side-view running stick figure (default: facing right).
+// Hip is at local origin (0,0). Head is up (-y). Arms/legs swing in x-direction.
+// Parent applies rotate(DIR_ROTATION) and translate(finalX, finalY).
+function StickFigure({ direction, phase }: { direction: Direction; phase: number }) {
   const rot = DIR_ROTATION[direction];
+  const DUR = "0.48s";
+  // Negative delay offsets each figure to a different point in the run cycle
+  const delayS = `${-(phase * 0.48).toFixed(3)}s`;
 
-  // Dimensions
-  const HEAD_R = 9;
-  const HEAD_CX = 18;      // head is in front (+x)
-  const SHOULDER_X = 6;    // arm attachment point
-  const HIP_X = -6;        // leg attachment point
-  const ARM_LEN = 13;
-  const LEG_SPREAD = 11;
-  const LEG_BACK = 14;     // how far back legs reach
+  const limbStyle = (name: string): CSSProperties => ({
+    transformOrigin: "0 0",
+    animation: `${name} ${DUR} ${delayS} ease-in-out infinite`,
+  });
 
-  const ARM_DUR = "0.38s";
-  const LEG_DUR = "0.44s";
+  // Proportions
+  const HEAD_Y = -28;    // head center above hip
+  const HEAD_R = 6;
+  const SHOULDER_Y = -16;
+  const ARM_LEN = 11;
+  const LEG_LEN = 13;
+  const STROKE = "#1a5c3a";
 
   return (
-    <g transform={`rotate(${rot})`} fill="none" strokeLinecap="round" stroke="#1a5c3a">
-      {/* Head (front) */}
-      <circle
-        cx={HEAD_CX} cy={0} r={HEAD_R}
-        fill="#b8e6ca" stroke="#1a5c3a" strokeWidth={1.8}
-      />
-      {/* Neck/body line */}
-      <line
-        x1={HEAD_CX - HEAD_R} y1={0}
-        x2={HIP_X} y2={0}
-        strokeWidth={2.5}
-      />
+    <g transform={`rotate(${rot})`}>
+      {/* Head */}
+      <circle cx={0} cy={HEAD_Y} r={HEAD_R}
+        fill="#b8e6ca" stroke={STROKE} strokeWidth={1.5} />
 
-      {/* Arm 1: starts spread toward +y, swings to -y */}
-      <line x1={SHOULDER_X} y1={0} x2={SHOULDER_X} y2={ARM_LEN} strokeWidth={2}>
-        <animate
-          attributeName="y2"
-          values={`${ARM_LEN};${-ARM_LEN};${ARM_LEN}`}
-          dur={ARM_DUR}
-          repeatCount="indefinite"
-          calcMode="spline"
-          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
-          keyTimes="0;0.5;1"
-        />
-      </line>
-      {/* Arm 2: opposite phase */}
-      <line x1={SHOULDER_X} y1={0} x2={SHOULDER_X} y2={-ARM_LEN} strokeWidth={2}>
-        <animate
-          attributeName="y2"
-          values={`${-ARM_LEN};${ARM_LEN};${-ARM_LEN}`}
-          dur={ARM_DUR}
-          repeatCount="indefinite"
-          calcMode="spline"
-          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
-          keyTimes="0;0.5;1"
-        />
-      </line>
+      {/* Spine: from below head to hip */}
+      <line x1={0} y1={HEAD_Y + HEAD_R} x2={0} y2={0}
+        stroke={STROKE} strokeWidth={2.2} strokeLinecap="round" />
 
-      {/* Leg 1: starts at +y spread */}
-      <line
-        x1={HIP_X} y1={0}
-        x2={HIP_X - LEG_BACK} y2={LEG_SPREAD}
-        strokeWidth={2}
-      >
-        <animate
-          attributeName="y2"
-          values={`${LEG_SPREAD};${-LEG_SPREAD};${LEG_SPREAD}`}
-          dur={LEG_DUR}
-          repeatCount="indefinite"
-          calcMode="spline"
-          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
-          keyTimes="0;0.5;1"
-        />
-      </line>
-      {/* Leg 2: opposite phase */}
-      <line
-        x1={HIP_X} y1={0}
-        x2={HIP_X - LEG_BACK} y2={-LEG_SPREAD}
-        strokeWidth={2}
-      >
-        <animate
-          attributeName="y2"
-          values={`${-LEG_SPREAD};${LEG_SPREAD};${-LEG_SPREAD}`}
-          dur={LEG_DUR}
-          repeatCount="indefinite"
-          calcMode="spline"
-          keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
-          keyTimes="0;0.5;1"
-        />
-      </line>
+      {/* Shoulder pivot — translate here, then rotate arms around this point */}
+      <g transform={`translate(0,${SHOULDER_Y})`}>
+        {/* Front arm (arm-a starts forward → -38°) */}
+        <g style={limbStyle("run-arm-a")}>
+          <line x1={0} y1={0} x2={0} y2={ARM_LEN}
+            stroke={STROKE} strokeWidth={1.8} strokeLinecap="round" />
+        </g>
+        {/* Back arm (arm-b starts backward → +38°) */}
+        <g style={limbStyle("run-arm-b")}>
+          <line x1={0} y1={0} x2={0} y2={ARM_LEN}
+            stroke={STROKE} strokeWidth={1.8} strokeLinecap="round" />
+        </g>
+      </g>
+
+      {/* Hip pivot (at y=0, the local origin) */}
+      <g transform="translate(0,0)">
+        {/* Front leg (leg-a, opposite phase to arm-a for natural running) */}
+        <g style={limbStyle("run-leg-a")}>
+          <line x1={0} y1={0} x2={0} y2={LEG_LEN}
+            stroke={STROKE} strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+        {/* Back leg */}
+        <g style={limbStyle("run-leg-b")}>
+          <line x1={0} y1={0} x2={0} y2={LEG_LEN}
+            stroke={STROKE} strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+      </g>
     </g>
   );
 }
@@ -182,6 +143,7 @@ export default function StickFigureAnimation({ onComplete }: { onComplete?: () =
       <svg
         viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
         className="w-[min(80vw,80vh)] aspect-square"
+        overflow="visible"
       >
         {!figuresDone &&
           FIGURES.map((fig, i) => (
@@ -204,7 +166,7 @@ export default function StickFigureAnimation({ onComplete }: { onComplete?: () =
               }
             >
               <g transform={`translate(${fig.finalX},${fig.finalY})`}>
-                <StickFigure direction={fig.direction} />
+                <StickFigure direction={fig.direction} phase={fig.phase} />
               </g>
             </motion.g>
           ))}

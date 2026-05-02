@@ -18,3 +18,21 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Running stick figure limb animations */
+@keyframes run-arm-a {
+  0%, 100% { transform: rotate(-38deg); }
+  50%       { transform: rotate(38deg); }
+}
+@keyframes run-arm-b {
+  0%, 100% { transform: rotate(38deg); }
+  50%       { transform: rotate(-38deg); }
+}
+@keyframes run-leg-a {
+  0%, 100% { transform: rotate(42deg); }
+  50%       { transform: rotate(-42deg); }
+}
+@keyframes run-leg-b {
+  0%, 100% { transform: rotate(-42deg); }
+  50%       { transform: rotate(42deg); }
+}
