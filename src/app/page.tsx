@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, type Variants } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { profile } from "@/data/profile";
 
@@ -44,8 +45,15 @@ export default function TopPage() {
           className="w-full bg-white rounded-3xl shadow-sm border border-[#b7e4c7] p-6 flex flex-col items-center gap-4"
         >
           {/* アバター */}
-          <div className="w-24 h-24 rounded-full border-4 border-dashed border-[#52b788] bg-[#edf7f0] flex items-center justify-center text-4xl select-none">
-            🌿
+          <div className="w-24 h-24 rounded-full border-4 border-dashed border-[#52b788] bg-[#edf7f0] overflow-hidden flex items-center justify-center">
+            <Image
+              src="/images/avatar/icon.png"
+              alt="アイコン"
+              width={96}
+              height={96}
+              className="object-cover w-full h-full"
+              priority
+            />
           </div>
 
           <div className="text-center">
