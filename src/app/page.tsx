@@ -101,7 +101,13 @@ export default function TopPage() {
               className="w-full bg-[#52b788] text-white rounded-3xl px-8 py-5 flex items-center justify-between shadow-md cursor-pointer select-none"
             >
               <div className="flex items-center gap-3">
-                <span className="text-3xl">🎨</span>
+                <Image
+                  src="/images/works/ものづくり.png"
+                  alt="ものづくり"
+                  width={48}
+                  height={48}
+                  className="object-contain"
+                />
                 <div>
                   <p className="font-bold text-lg leading-tight">制作物</p>
                   <p className="text-xs opacity-80">つくったものを見る</p>
