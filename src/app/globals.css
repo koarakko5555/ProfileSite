@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --bg-base: #f0f9f3;
+  --bg-card: #ffffff;
+  --green-primary: #52b788;
+  --green-light: #b7e4c7;
+  --green-dark: #2d6a4f;
+  --text-primary: #1b4332;
+  --text-secondary: #52796f;
+}
+
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-card: var(--bg-card);
+  --color-green-primary: var(--green-primary);
+  --color-green-light: var(--green-light);
+  --color-green-dark: var(--green-dark);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+.dot-pattern {
+  background-image: radial-gradient(circle, #a8d5b5 1px, transparent 1px);
+  background-size: 28px 28px;
+}
