@@ -5,17 +5,17 @@ export const profile = {
     {
       label: "X",
       href: "https://x.com/dummy",
-      emoji: "𝕏",
+      icon: "/images/works/とり.png",
     },
     {
       label: "Zenn",
       href: "https://zenn.dev/dummy",
-      emoji: "📝",
+      icon: "/images/works/ねこ.png",
     },
     {
       label: "GitHub",
       href: "https://github.com/koarakko5555",
-      emoji: "🐙",
+      icon: "/images/works/いぬ.png",
     },
   ],
 } as const;

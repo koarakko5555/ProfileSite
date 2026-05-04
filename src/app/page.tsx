@@ -80,7 +80,13 @@ export default function TopPage() {
                 className="w-12 h-12 rounded-2xl bg-[#edf7f0] border border-[#b7e4c7] flex items-center justify-center text-xl shadow-sm hover:shadow-md transition-shadow"
                 aria-label={item.label}
               >
-                {item.emoji}
+                <Image
+                  src={item.icon}
+                  alt={item.label}
+                  width={36}
+                  height={36}
+                  className="object-contain"
+                />
               </motion.a>
             ))}
           </div>
