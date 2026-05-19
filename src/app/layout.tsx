@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
-import { Noto_Sans_JP } from "next/font/google";
+import { Inter, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
 
 const notoSansJP = Noto_Sans_JP({
   variable: "--font-noto-sans-jp",
@@ -10,7 +16,7 @@ const notoSansJP = Noto_Sans_JP({
 
 export const metadata: Metadata = {
   title: "hosaka's site",
-  description: "hosakの自己紹介サイトです",
+  description: "自己紹介サイト",
 };
 
 export default function RootLayout({
@@ -19,8 +25,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className={`${notoSansJP.variable} h-full`}>
-      <body className="min-h-full font-[var(--font-noto-sans-jp)]">{children}</body>
+    <html lang="ja" className={`${inter.variable} ${notoSansJP.variable} h-full`}>
+      <body className="h-full">{children}</body>
     </html>
   );
 }

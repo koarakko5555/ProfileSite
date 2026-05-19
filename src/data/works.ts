@@ -1,55 +1,34 @@
 export type Work = {
-  id: string;
   title: string;
-  description: string;
-  tags: string[];
+  tag: string;
+  desc: string;
+  image: string;
   url?: string;
-  date: string;
-  color: string;
-  emoji: string;
 };
 
 export const works: Work[] = [
   {
-    id: "task-app",
-    title: "タスク管理アプリ",
-    description:
-      "日々のタスクをシンプルに管理できるWebアプリです。React + TypeScriptで実装しました。",
-    tags: ["Web", "React", "TypeScript"],
-    url: "https://github.com/dummy",
-    date: "2024-03",
-    color: "#b7e4c7",
-    emoji: "✅",
+    title: "ものづくりノート",
+    tag: "Web · 2025",
+    desc: "日々の制作物と学びをゆるく残していくブログ。Next.js + MDX で構築し、書くことに集中できるエディタ体験を意識して設計しました。",
+    image: "/images/monodukuri.png",
   },
   {
-    id: "phone-stand",
-    title: "木製スマホスタンド",
-    description:
-      "端材を使って作ったスマホスタンドです。角度を3段階に調整できます。",
-    tags: ["工作", "木工"],
-    date: "2024-01",
-    color: "#f4d58d",
-    emoji: "🪵",
+    title: "Tori",
+    tag: "Mobile · 2025",
+    desc: "鳥の鳴き声を AI で識別する散歩のおとも。録音 → 解析 → 図鑑保存までを 1 タップで。週末プロジェクトとして開発中。",
+    image: "/images/doodle-bird.png",
   },
   {
-    id: "mapo-tofu",
-    title: "麻婆豆腐レシピ改良",
-    description:
-      "花椒の量を研究して、しびれる本格麻婆豆腐のレシピを確立しました。友人に好評です。",
-    tags: ["料理", "レシピ"],
-    date: "2023-12",
-    color: "#ffb7b2",
-    emoji: "🌶️",
+    title: "Inu Walk",
+    tag: "Mobile · 2024",
+    desc: "犬の散歩を記録するシンプルな iOS アプリ。歩いたルートと、その日の天気・気分を一緒に残せる小さな日記ツール。",
+    image: "/images/doodle-dog.png",
   },
   {
-    id: "discord-bot",
-    title: "読書メモ Discord Bot",
-    description:
-      "読んだ本のメモをDiscordに記録するBotです。感想・引用をコマンド一発で残せます。",
-    tags: ["Web", "Python", "Discord"],
-    url: "https://github.com/dummy",
-    date: "2023-09",
-    color: "#d4b8e0",
-    emoji: "📚",
+    title: "Neko CLI",
+    tag: "OSS · 2024",
+    desc: "ターミナルでの作業をちょっと楽しくする CLI ツール集。コマンド完了時に猫が現れて作業を労ってくれます。",
+    image: "/images/doodle-cat.png",
   },
 ];
