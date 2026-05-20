@@ -58,7 +58,7 @@ export default function WorksModal({ onClose }: { onClose: () => void }) {
                   <span className="work-index">{String(i + 1).padStart(2, "0")}</span>
                 </div>
                 <div className="work-meta">
-                  <div className="work-tag">{w.tag}</div>
+                  {w.tag && <div className="work-tag">{w.tag}</div>}
                   <div className="work-title-row">
                     <h3 className="work-title">{w.title}</h3>
                     {w.url && (
@@ -67,7 +67,7 @@ export default function WorksModal({ onClose }: { onClose: () => void }) {
                       </a>
                     )}
                   </div>
-                  <p className="work-desc">{w.desc}</p>
+                  {w.desc && <p className="work-desc">{w.desc}</p>}
                 </div>
               </li>
             ))}

@@ -1,12 +1,12 @@
 export const profile = {
-  name: "Your Name",
-  handle: "@your_handle",
-  intro: "ものづくりが好きなエンジニア。日々の学びと制作物を、ゆるく綴っていきます。",
+  name: "ほさざえもん",
+  handle: "@koarakko5555",
+  intro: "楽しい人生を追い求める",
   showDoodles: true,
   sns: [
-    { label: "X", href: "https://x.com/" },
-    { label: "Zenn", href: "https://zenn.dev/" },
+    { label: "X", href: "https://x.com/koarakko5555" },
+    { label: "Zenn", href: "https://zenn.dev/hosazaemoooon" },
     { label: "GitHub", href: "https://github.com/koarakko5555" },
-    { label: "AtCoder", href: "https://atcoder.jp/" },
+    { label: "AtCoder", href: "https://atcoder.jp/users/hosazaemon" },
   ],
 } as const;
