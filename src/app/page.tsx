@@ -89,7 +89,7 @@ export default function TopPage() {
         </div>
         <nav className="topnav">
           <a className="topnav-link is-active" href="#">Top</a>
-          <a className="topnav-link" href="#works" onClick={openWorks}>Works</a>
+          <button className="topnav-link" onClick={openWorks} type="button">Works</button>
         </nav>
       </header>
 
@@ -117,7 +117,7 @@ export default function TopPage() {
           <div className="handle">{profile.handle}</div>
           <p className="intro">{profile.intro}</p>
 
-          <a className="works-card" href="#works" onClick={openWorks}>
+          <button className="works-card" onClick={openWorks} type="button">
             <div className="works-card-art">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/monodukuri.png" alt="ものづくり" />
@@ -130,7 +130,7 @@ export default function TopPage() {
             <div className="works-card-cta" aria-hidden="true">
               <ArrowRight size={20} />
             </div>
-          </a>
+          </button>
 
           <ul className="socials" aria-label="ソーシャルリンク">
             {profile.sns.map(({ label, href }) => {
