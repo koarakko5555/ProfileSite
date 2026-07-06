@@ -83,10 +83,6 @@ export default function TopPage() {
       )}
 
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-dot" />
-          <span className="brand-text">PROFILE</span>
-        </div>
         <nav className="topnav">
           <a className="topnav-link is-active" href="#">Top</a>
           <button className="topnav-link" onClick={openWorks} type="button">Works</button>
@@ -107,14 +103,7 @@ export default function TopPage() {
             />
           </div>
 
-          <div className="eyebrow">
-            <span className="eyebrow-line" />
-            <span>Profile / 自己紹介</span>
-            <span className="eyebrow-line" />
-          </div>
-
           <h1 className="name">{profile.name}</h1>
-          <div className="handle">{profile.handle}</div>
           <p className="intro">{profile.intro}</p>
 
           <button className="works-card" onClick={openWorks} type="button">

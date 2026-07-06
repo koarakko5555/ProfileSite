@@ -1,7 +1,7 @@
 export const profile = {
-  name: "ほさざえもん",
+  name: "hosazaemoooon",
   handle: "@koarakko5555",
-  intro: "楽しい人生を追い求める",
+  intro: "楽しい人生を生きたい",
   showDoodles: true,
   sns: [
     { label: "X", href: "https://x.com/koarakko5555" },
