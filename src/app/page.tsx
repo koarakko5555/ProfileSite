@@ -137,11 +137,6 @@ export default function TopPage() {
         </div>
       </main>
 
-      <footer className="footbar">
-        <div>© {new Date().getFullYear()} {profile.name}</div>
-        <div>Shinjuku, Tokyo</div>
-      </footer>
-
       {worksOpen && <WorksModal onClose={() => setWorksOpen(false)} />}
     </div>
   );

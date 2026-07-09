@@ -16,8 +16,8 @@ const notoSansJP = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "ほさざえもん",
-  description: "ほさざえもんの自己紹介サイト",
+  title: "hosazaemoooon",
+  description: "hosazaemoooonの自己紹介サイト",
 };
 
 export default function RootLayout({

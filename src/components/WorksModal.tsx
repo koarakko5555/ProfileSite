@@ -75,7 +75,6 @@ export default function WorksModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <footer className="modal-foot">
-          <div>Press <kbd>Esc</kbd> to close</div>
           <div>© {new Date().getFullYear()}</div>
         </footer>
       </div>
